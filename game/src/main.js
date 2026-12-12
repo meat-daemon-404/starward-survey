@@ -1,7 +1,7 @@
 // STARWARD SURVEY — entry point: game loop, screen state machine, and the
 // screenshot hook. Wires input + world + audio + renderer together.
 
-import { CONFIG as C } from './config.js';
+import { courseAt } from './chart.js';
 import { createWorld, stepWorld, resetWorld } from './world.js';
 import { render, cameraFor } from './render.js';
 import { createInput, attachInput } from './input.js';
@@ -22,8 +22,8 @@ let lastTime = performance.now();
 let shotReady = false;
 
 function toWorld(sx, sy) {
-  const cam = cameraFor(state);
-  return { x: cam.x + sx, y: cam.y + sy };
+  if (state.status !== 'playing' || paused) return null;
+  return courseAt(sx, sy, cameraFor(state));
 }
 
 function startGame() {
@@ -38,6 +38,7 @@ attachInput(input, canvas, toWorld, (code) => {
   if (code === 'Enter' || code === 'click') startGame();
   if (code === 'KeyR') {
     state = resetWorld(state);
+    input.waypoint = null;
     paused = false;
   }
   if (code === 'KeyP' && state.status === 'playing') paused = !paused;

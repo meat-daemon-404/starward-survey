@@ -43,7 +43,8 @@ export function attachInput(input, canvas, toWorld, onAction) {
     const rect = canvas.getBoundingClientRect();
     const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
     const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
-    input.waypoint = toWorld(sx, sy);
+    const target = toWorld(sx, sy);
+    if (target) input.waypoint = target;
   });
   // Clicking anywhere also counts as the "start" gesture for audio unlock.
   canvas.addEventListener('click', () => onAction('click'));

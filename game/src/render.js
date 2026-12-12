@@ -4,6 +4,7 @@
 
 import { CONFIG as C } from './config.js';
 import { PLANET_TYPES } from './names.js';
+import { chart } from './chart.js';
 
 // Seeded background stars, generated once per page load.
 const STARS = [];
@@ -448,10 +449,7 @@ export function render(ctx, state, view, ui) {
   ctx.textBaseline = 'alphabetic';
 
   // --- Minimap (bottom-left). ---
-  const mmW = 220;
-  const mmH = 156;
-  const mmX = 16;
-  const mmY = C.viewHeight - mmH - 16;
+  const { width: mmW, height: mmH, x: mmX, y: mmY, screenX: sx, screenY: sy } = chart;
   ctx.fillStyle = 'rgba(5, 10, 22, 0.78)';
   ctx.fillRect(mmX, mmY, mmW, mmH);
   ctx.strokeStyle = 'rgba(160, 200, 255, 0.35)';
@@ -459,11 +457,9 @@ export function render(ctx, state, view, ui) {
   ctx.fillStyle = '#cfe4ff';
   ctx.font = 'bold 12px "Segoe UI", system-ui, sans-serif';
   ctx.fillText('STAR CHART', mmX + 8, mmY + 16);
-  const sx = (x) => mmX + 10 + (x / C.sectorWidth) * (mmW - 20);
-  const sy = (y) => mmY + 24 + (y / C.sectorHeight) * (mmH - 34);
   ctx.fillStyle = 'rgba(214, 48, 92, 0.25)';
   ctx.beginPath();
-  ctx.arc(sx(neb.x), sy(neb.y), (neb.radius / C.sectorWidth) * (mmW - 20), 0, Math.PI * 2);
+  ctx.arc(sx(neb.x), sy(neb.y), neb.radius * chart.scaleX, 0, Math.PI * 2);
   ctx.fill();
   for (const p of state.planets) {
     ctx.fillStyle = p.scanned ? '#7fe6a2' : '#ffd479';
@@ -487,7 +483,7 @@ export function render(ctx, state, view, ui) {
   ctx.restore();
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
   ctx.lineWidth = 1;
-  ctx.strokeRect(sx(camera.x), sy(camera.y), (C.viewWidth / C.sectorWidth) * (mmW - 20), (C.viewHeight / C.sectorHeight) * (mmH - 34));
+  ctx.strokeRect(sx(camera.x), sy(camera.y), C.viewWidth * chart.scaleX, C.viewHeight * chart.scaleY);
 
   // --- Controls hint (bottom-center). ---
   ctx.fillStyle = 'rgba(5, 10, 22, 0.6)';

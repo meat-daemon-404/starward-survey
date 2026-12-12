@@ -22,9 +22,17 @@ chart it, and log every discovery — before your fuel runs out.
 
 ## Play it
 
-Open `game/index.html` in desktop Chrome — no install, no network, no
-build step. All art is drawn on canvas and all sound is synthesized
-with WebAudio at runtime.
+Serve the game locally so Chrome can load its JavaScript modules.
+From the repository root, for example, run:
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory game
+```
+
+Open <http://127.0.0.1:8000/> and click or press Enter to start.
+Click the bottom-left star chart for a sector destination or the main
+view for a nearby waypoint. Press P to pause and R to restart.
+No build or internet connection is required.
 
 ## Files
 
