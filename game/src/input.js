@@ -25,12 +25,14 @@ export function attachInput(input, canvas, toWorld, onAction) {
   function key(e, down) {
     const name = KEYMAP[e.code];
     if (name) {
-      input[name] = down;
       if (down) input._keys.add(e.code);
       else input._keys.delete(e.code);
+      // Releasing W must not stop flight while ArrowUp is still held.
+      input[name] = down || [...input._keys].some((code) => KEYMAP[code] === name);
       e.preventDefault();
     }
-    if (down) onAction(e.code);
+    // Pause and restart are single presses, not continuous controls.
+    if (down && !e.repeat) onAction(e.code);
   }
   window.addEventListener('keydown', (e) => key(e, true));
   window.addEventListener('keyup', (e) => key(e, false));
